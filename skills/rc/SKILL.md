@@ -4,7 +4,7 @@ description: >-
   Bugbot, security review and bun run check as three parallel subagents, list
   every issue, fix with up to 6 subagents at a time, loop until React Doctor is
   100% and Ultracite has zero errors and zero warnings, then commit and push.
-  Use for /rc or pre-merge cleanup. Replaces /review-and-check.
+  Use for /rc or pre-merge cleanup. /review-and-check is an alias for this skill.
 disable-model-invocation: true
 ---
 
