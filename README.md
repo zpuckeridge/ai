@@ -14,19 +14,13 @@ Install skills with the **[skills](https://github.com/vercel-labs/skills)** CLI 
 bunx skills add zpuckeridge/ai
 ```
 
-That pulls this repository and registers its skill folders under `~/.cursor/skills/`. After install, type **`/rc`** in Agent chat — it should appear in the slash menu.
+That pulls this repository and registers its skill folders under `~/.cursor/skills/`. After install, type **`/rc`** or **`/untangle-codebase`** in Agent chat — both should appear in the slash menu.
 
 Use `bunx skills --help` for other commands (e.g. list, remove). You can also use `npx skills` if you are not using Bun.
 
-**Already installed?** Re-run the same command to pick up new skills (`rc`). Then reload Cursor (or start a new Agent chat) so `/rc` shows in the picker.
+**Already installed?** Re-run the same command to pick up new skills (`rc`, `untangle-codebase`). Then reload Cursor (or start a new Agent chat) so they show in the picker.
 
-**Retire `/review-and-check`:** that old slash command lived as a Cursor **Command**, not in this repo. After installing `rc`:
-
-1. Cursor → **Customize → Commands** (or `~/.cursor/commands/review-and-check.md`)
-2. Delete **`review-and-check`**
-3. Keep **`/rc`** only
-
-A stub skill named `review-and-check` remains so an old `/review-and-check` still runs the same loop as `/rc` until you delete the command.
+**`/review-and-check` is an alias for `/rc`.** The skill and command with that name only point at `skills/rc/SKILL.md`. Cursor and the skills CLI have no alias field, so the old name stays as that thin pointer. If a copy from before this repo still sits in Cursor → **Customize → Commands** (or `~/.cursor/commands/review-and-check.md`) and it contains its own workflow, delete that copy and use **`/rc`**.
 
 ### Manual install
 
@@ -47,6 +41,8 @@ If you prefer not to use the CLI:
    .cursor/skills/
      rc/
        SKILL.md
+     untangle-codebase/
+       SKILL.md
    ```
 
 4. **Symlink example** (from this repo’s root, project-scoped):
@@ -54,11 +50,12 @@ If you prefer not to use the CLI:
    ```bash
    mkdir -p .cursor/skills
    ln -sf "$(pwd)/skills/rc" .cursor/skills/rc
+   ln -sf "$(pwd)/skills/untangle-codebase" .cursor/skills/untangle-codebase
    ```
 
 ### Verify
 
-In Cursor Agent chat, type `/` and look for **rc**. You can also open a `SKILL.md` and confirm the YAML frontmatter `name` and `description` fields are present.
+In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. You can also open a `SKILL.md` and confirm the YAML frontmatter `name` and `description` fields are present.
 
 ---
 
@@ -66,7 +63,9 @@ In Cursor Agent chat, type `/` and look for **rc**. You can also open a `SKILL.m
 
 | Skill | One-line purpose | Typical triggers |
 | --- | --- | --- |
-| [**rc**](#rc) | Parallel Bugbot + security review + `bun run check`, fix with up to 6 subagents, loop until clean, then commit and push | **`/rc`** (replaces `/review-and-check`) |
+| [**rc**](#rc) | Parallel Bugbot + security review + `bun run check`, fix with up to 6 subagents, loop until clean, then commit and push | **`/rc`** |
+| [**untangle-codebase**](#untangle-codebase) | Untangle a codebase so a later change lands in one place. Copied from caldoai/skills (MIT) | **`/untangle-codebase`** |
+| [**review-and-check**](#review-and-check) | Alias for rc. Points at the rc skill and holds no workflow of its own | **`/review-and-check`** |
 
 ---
 
@@ -88,13 +87,43 @@ In Cursor Agent chat, type `/` and look for **rc**. You can also open a `SKILL.m
 
 **How to invoke**
 
-- **`/rc`** only. `/review-and-check` is retired (stub still forwards to this skill).
+- **`/rc`**. **`/review-and-check`** is an alias that reads this same skill.
 
 **Requirements / notes**
 
 - Target repo must have `bun run check` (React Doctor + Ultracite).
 - Hard gate: exit 0, React Doctor **100%**, Ultracite zero errors **and** zero warnings, no open review findings. Nothing is committed or pushed until it passes.
 - If the same issue survives three fix cycles, `/rc` stops and reports failure without committing.
+
+---
+
+## untangle-codebase
+
+**File:** [`skills/untangle-codebase/SKILL.md`](skills/untangle-codebase/SKILL.md)
+
+**Credit:** copied from [caldoai/skills](https://github.com/caldoai/skills) at commit [`442c29918339cc8dbf09ae27aaf17b05745465a3`](https://github.com/caldoai/skills/blob/442c29918339cc8dbf09ae27aaf17b05745465a3/skills/untangle-codebase/SKILL.md). Copyright (c) 2026 Maze. **MIT Licence** — the copyright notice and permission notice are in [`skills/untangle-codebase/LICENSE`](skills/untangle-codebase/LICENSE). `SKILL.md` is unchanged from that commit. See [`skills/untangle-codebase/NOTICE.md`](skills/untangle-codebase/NOTICE.md).
+
+**What it does**
+
+Untangle a codebase in one pass so later agent changes stay local: pieces that change together live together, pieces that change for different reasons are not tied, and surplus wrappers, config and dead code go. The skill asks before also stripping restating comments or tests that guard no behaviour, then lists structural problems, redesigns from the current requirements, and repeats until a typical change lands in one place.
+
+**When to use it**
+
+- Before a large refactor, or when agents are reading too much of the tree to make a small change. Type **`/untangle-codebase`** in Agent chat.
+
+**How to invoke**
+
+- **`/untangle-codebase`**. Optional argument: an area or concern to focus on.
+
+---
+
+## review-and-check
+
+**Files:** [`skills/review-and-check/SKILL.md`](skills/review-and-check/SKILL.md), [`commands/review-and-check.md`](commands/review-and-check.md)
+
+**Alias for [rc](#rc).** Neither file contains the review loop. Both tell the agent to read and follow [`skills/rc/SKILL.md`](skills/rc/SKILL.md).
+
+The skills CLI discovers every `skills/<name>/SKILL.md`, and Cursor plugin manifests have no alias field (see [Plugins reference](https://cursor.com/docs/reference/plugins)). A thin skill plus a thin command is how this repo keeps the old slash name without a second copy of the workflow. `.cursor-plugin/plugin.json` lists `./skills/review-and-check` so the plugin still loads that pointer. The canonical procedure is only in `skills/rc/SKILL.md`. `commands/rc.md` points at that file.
 
 ---
 
@@ -114,11 +143,15 @@ A one-line rule pointing at “before merging → run `/rc`” is fine; pasting 
 
 ```text
 skills/
-  rc/SKILL.md
-  review-and-check/SKILL.md   # retired stub → rc
+  rc/SKILL.md                         # canonical /rc workflow
+  untangle-codebase/SKILL.md          # copied from caldoai/skills
+  untangle-codebase/LICENSE           # MIT notice, Copyright (c) 2026 Maze
+  untangle-codebase/NOTICE.md
+  review-and-check/SKILL.md           # alias → skills/rc/SKILL.md
 commands/
-  rc.md
-  review-and-check.md       # retired stub → rc
+  rc.md                               # slash command → skills/rc/SKILL.md
+  untangle-codebase.md                # slash command → the vendored skill
+  review-and-check.md                 # alias → skills/rc/SKILL.md
 README.md
 ```
 

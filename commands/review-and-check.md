@@ -1,9 +1,16 @@
 ---
 name: review-and-check
-description: Retired — use /rc instead.
+description: Alias for /rc. Follow the rc skill. There is no separate workflow.
 disable-model-invocation: true
 ---
 
-# Retired command
+# /review-and-check
 
-**`/review-and-check` is retired.** Treat this as **`/rc`**: read `commands/rc.md` or `skills/rc/SKILL.md` and run that workflow end to end.
+This command is an alias for **rc**. Read and follow the rc skill end to end:
+
+1. `skills/rc/SKILL.md` in this repository
+2. `~/.cursor/skills/rc/SKILL.md` or `.cursor/skills/rc/SKILL.md` after install
+
+Use `$ARGUMENTS` for extra instructions (diff scope, skip areas).
+
+Do not keep a second procedure in this file. If the rc skill file cannot be read, stop and say it is missing.
