@@ -1,7 +1,7 @@
 {
   "name": "zpuckeridge-ai",
   "displayName": "Zacchary AI skills",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Personal Cursor skills and commands: /rc (review + check) and /untangle-codebase. /review-and-check is an alias for /rc.",
   "author": {
     "name": "Zacchary Puckeridge",

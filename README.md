@@ -64,7 +64,7 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 | Skill | One-line purpose | Typical triggers |
 | --- | --- | --- |
 | [**rc**](#rc) | Parallel Bugbot + security review + `bun run check`, fix every issue with up to 6 subagents, loop until clean, then always commit and push (you never need to ask) | **`/rc`** |
-| [**untangle-codebase**](#untangle-codebase) | Untangle a codebase so a later change lands in one place. Copied from caldoai/skills (MIT) | **`/untangle-codebase`** |
+| [**untangle-codebase**](#untangle-codebase) | Untangle a codebase so a later change lands in one place. Always cleans tests and comments without asking. Copied from caldoai/skills (MIT) | **`/untangle-codebase`** |
 | [**review-and-check**](#review-and-check) | Alias for rc. Points at the rc skill and holds no workflow of its own | **`/review-and-check`** |
 
 ---
@@ -101,11 +101,11 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 
 **File:** [`skills/untangle-codebase/SKILL.md`](skills/untangle-codebase/SKILL.md)
 
-**Credit:** copied from [caldoai/skills](https://github.com/caldoai/skills) at commit [`442c29918339cc8dbf09ae27aaf17b05745465a3`](https://github.com/caldoai/skills/blob/442c29918339cc8dbf09ae27aaf17b05745465a3/skills/untangle-codebase/SKILL.md). Copyright (c) 2026 Maze. **MIT Licence** — the copyright notice and permission notice are in [`skills/untangle-codebase/LICENSE`](skills/untangle-codebase/LICENSE). `SKILL.md` is unchanged from that commit. See [`skills/untangle-codebase/NOTICE.md`](skills/untangle-codebase/NOTICE.md).
+**Credit:** copied from [caldoai/skills](https://github.com/caldoai/skills) at commit [`442c29918339cc8dbf09ae27aaf17b05745465a3`](https://github.com/caldoai/skills/blob/442c29918339cc8dbf09ae27aaf17b05745465a3/skills/untangle-codebase/SKILL.md). Copyright (c) 2026 Maze. **MIT Licence** — the copyright notice and permission notice are in [`skills/untangle-codebase/LICENSE`](skills/untangle-codebase/LICENSE). `SKILL.md` is based on that commit, with a local change: comment and test cleanup always run without asking for confirmation. See [`skills/untangle-codebase/NOTICE.md`](skills/untangle-codebase/NOTICE.md).
 
 **What it does**
 
-Untangle a codebase in one pass so later agent changes stay local: pieces that change together live together, pieces that change for different reasons are not tied, and surplus wrappers, config and dead code go. The skill asks before also stripping restating comments or tests that guard no behaviour, then lists structural problems, redesigns from the current requirements, and repeats until a typical change lands in one place.
+Untangle a codebase in one pass so later agent changes stay local: pieces that change together live together, pieces that change for different reasons are not tied, and surplus wrappers, config and dead code go. It always also strips restating, stale, redundant, obvious and commented-out comments, and cleans up tests that guard no behaviour (dead, redundant, implementation-detail or duplicate), without asking. It never deletes tests that cover real behaviour without replacing them, and the check suite must still pass. Then it lists structural problems, redesigns from the current requirements, and repeats until a typical change lands in one place.
 
 **When to use it**
 

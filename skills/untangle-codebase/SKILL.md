@@ -9,6 +9,10 @@ Start a thorough refactor of this codebase and complete it to the end.
 
 Treat this as a goal.
 
+**Default behaviour: always clean up tests and comments without asking the user to confirm.**
+
+Do not ask which additions to apply. Always remove restating, stale, redundant, obvious and commented-out comments, and always clean up dead, redundant, implementation-detail or duplicate tests, as described below. Never delete tests that cover real behaviour without replacing them. The check suite must still pass.
+
 **Why do this at all?**
 
 - **Better output:** agents write better code in a well-structured codebase.
@@ -16,16 +20,16 @@ Treat this as a goal.
 - **Fewer silent breaks:** agents break less without noticing.
 - **Faster debugging:** agents find root causes faster.
 
-**1. Ask**
+**1. Always clean up comments and tests**
 
-Besides untangling the codebase, there are two other things you may do:
+Besides untangling the codebase, always also do both of the following. Do not list them as optional. Do not ask the user which ones to do. Do not wait for confirmation.
 
 | Addition | What it does |
 | --- | --- |
-| **Comments** | Remove comments that only restate the code. |
-| **Tests** | Remove tests that wouldn't catch a real bug, and fix the ones that fail without one. |
+| **Comments** | Remove comments that only restate the code, plus stale, redundant, obvious and commented-out comments. |
+| **Tests** | Remove tests that wouldn't catch a real bug (dead, redundant, implementation-detail or duplicate), and fix the ones that fail without one. |
 
-List these (with their exact descriptions) for the user and ask which ones to do. Then do only those.
+Always apply both. Never delete tests that cover real behaviour without replacing them. The check suite must still pass.
 
 **2. List every problem**
 
@@ -73,13 +77,14 @@ Write each fix above the problems it solves, as in the [decision log example](#d
 
 Remove the special cases the redesign makes unnecessary, and keep the ones the system still needs. Don't go looking for bugs separately. A structural fix may fix some along the way, which is fine.
 
-If the user chose Comments:
+Always clean up comments. Do not ask first:
 
 - Comments that restate the implementation, like `// sort first so the binary search works`, only change when it does, so they have no reason of their own to change. Remove them, even if they're phrased as a why.
+- Stale, redundant, obvious and commented-out comments have no reason of their own to change. Remove them.
 - Comments about something outside the code, like `// the proxy drops websockets, so we poll`, change when that does, and the code can't show it. Keep them.
-- Comments that explain a workaround om the codebase, like `// wait 100ms because the cache isn't ready yet`, only change when the problem behind the workaround does. They go when the redesign removes that problem.
+- Comments that explain a workaround in the codebase, like `// wait 100ms because the cache isn't ready yet`, only change when the problem behind the workaround does. They go when the redesign removes that problem.
 
-If the user chose Tests, do this last, because tests are your regression safety net. A test should fail on a regression, and only then:
+Always clean up tests, and do this last, because tests are your regression safety net. Do not ask first. Never delete tests that cover real behaviour without replacing them. The check suite must still pass. A test should fail on a regression, and only then:
 
 - Tests that repeat the implementation only change when it does, so they have no reason of their own to change. They check the same interpretation against itself, so remove them.
 - Tests tied to internals break when the code changes but behavior doesn't, so they change for the wrong reason. Rewrite them to depend on behavior, which changes less.

@@ -9,6 +9,8 @@ disable-model-invocation: true
 
 # untangle-codebase
 
+**Default behaviour: always clean up tests and comments without asking the user to confirm.**
+
 Read and follow the **untangle-codebase** skill end to end. That file is the only copy of the workflow:
 
 1. `skills/untangle-codebase/SKILL.md` in this repository
