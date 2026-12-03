@@ -63,7 +63,7 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 
 | Skill | One-line purpose | Typical triggers |
 | --- | --- | --- |
-| [**rc**](#rc) | Parallel Bugbot + security review + `bun run check`, fix every issue with up to 6 subagents, loop until clean, then always commit and push (you never need to ask) | **`/rc`** |
+| [**rc**](#rc) | Kick off Bugbot, security review and project checks together, fix as findings arrive (up to 8 subagents), one parallel verification pass, then always commit and push (you never need to ask) | **`/rc`** |
 | [**untangle-codebase**](#untangle-codebase) | Untangle a codebase so a later change lands in one place. Always cleans tests and comments without asking. Copied from caldoai/skills (MIT) | **`/untangle-codebase`** |
 | [**review-and-check**](#review-and-check) | Alias for rc. Points at the rc skill and holds no workflow of its own | **`/review-and-check`** |
 
@@ -75,11 +75,10 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 
 **What it does**
 
-1. **Three parallel subagents:** Bugbot, security review and `bun run check`.
-2. **One issue list:** every finding deduplicated, with severity, source and `file:line`.
-3. **Fix subagents:** batched by file, **at most 6 at a time**, further waves as needed.
-4. **Loop:** re-run all three checks until the gate passes.
-5. **Commit and push:** grouped conventional commits, then push the current branch. This is the default — you never need to ask for a fix + commit + push.
+1. **Kick off together:** Bugbot, security review, and the project check parts (lint, typecheck, tests, build) all at once. Checks run in the parent, split and concurrent. The first pass scopes lint/tests to changed files where the tools allow, and uses incremental typecheck caches.
+2. **Fix as findings arrive:** do not wait for every review to finish. Batched by file, **at most 8 at a time**, never two fixers on the same file.
+3. **One verification pass:** all checks in parallel once. Retries re-run only failed (or affected) checks. Stops if the same errors survive two passes.
+4. **Commit and push immediately:** grouped conventional commits, then push the current branch. Do not wait on remote CI. This is the default — you never need to ask for a fix + commit + push.
 
 **When to use it**
 
@@ -91,9 +90,9 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 
 **Requirements / notes**
 
-- Target repo must have `bun run check` (React Doctor + Ultracite).
+- Target repo must have `bun run check` (React Doctor + Ultracite). `/rc` splits that script into parallel parts when `package.json` allows, and skips a reinstall when the lockfile is unchanged.
 - Hard gate: exit 0, React Doctor **100%**, Ultracite zero errors **and** zero warnings, no open review findings. Nothing is committed or pushed until it passes.
-- If the same issue survives three fix cycles, `/rc` stops and reports failure without committing. Never force-pushes, and never pushes straight to a protected `main`/`master`; it pushes a branch and reports instead.
+- If the same errors survive two fix-and-verify passes, `/rc` stops and reports failure without committing. Never force-pushes, never waits on remote CI, and never pushes straight to a protected `main`/`master`; it pushes a branch and reports instead.
 
 ---
 

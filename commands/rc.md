@@ -1,10 +1,10 @@
 ---
 name: rc
 description: >-
-  Bugbot, security review and bun run check as three parallel subagents, fix
-  every issue with up to 6 subagents at a time, loop until React Doctor 100% and
-  Ultracite clean, then commit and push. Always fix, commit and push — the user
-  never needs to ask. /review-and-check is an alias for this.
+  Kick off Bugbot, security review and project checks together, fix as
+  findings arrive (up to 8 disjoint-file subagents), one parallel
+  verification pass, then commit and push. Always fix, commit and push —
+  the user never needs to ask. /review-and-check is an alias for this.
 disable-model-invocation: true
 ---
 
