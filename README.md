@@ -63,7 +63,7 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 
 | Skill | One-line purpose | Typical triggers |
 | --- | --- | --- |
-| [**rc**](#rc) | Parallel Bugbot + security review + `bun run check`, fix with up to 6 subagents, loop until clean, then commit and push | **`/rc`** |
+| [**rc**](#rc) | Parallel Bugbot + security review + `bun run check`, fix every issue with up to 6 subagents, loop until clean, then always commit and push (you never need to ask) | **`/rc`** |
 | [**untangle-codebase**](#untangle-codebase) | Untangle a codebase so a later change lands in one place. Copied from caldoai/skills (MIT) | **`/untangle-codebase`** |
 | [**review-and-check**](#review-and-check) | Alias for rc. Points at the rc skill and holds no workflow of its own | **`/review-and-check`** |
 
@@ -79,11 +79,11 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 2. **One issue list:** every finding deduplicated, with severity, source and `file:line`.
 3. **Fix subagents:** batched by file, **at most 6 at a time**, further waves as needed.
 4. **Loop:** re-run all three checks until the gate passes.
-5. **Commit and push:** grouped semantic commits, then push the current branch.
+5. **Commit and push:** grouped conventional commits, then push the current branch. This is the default — you never need to ask for a fix + commit + push.
 
 **When to use it**
 
-- Pre-merge quality loop. Type **`/rc`** in Agent chat.
+- Pre-merge quality loop. Type **`/rc`** in Agent chat. `/rc` always fixes every issue it finds, then commits and pushes, unless you pass `no commit`.
 
 **How to invoke**
 
@@ -93,7 +93,7 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 
 - Target repo must have `bun run check` (React Doctor + Ultracite).
 - Hard gate: exit 0, React Doctor **100%**, Ultracite zero errors **and** zero warnings, no open review findings. Nothing is committed or pushed until it passes.
-- If the same issue survives three fix cycles, `/rc` stops and reports failure without committing.
+- If the same issue survives three fix cycles, `/rc` stops and reports failure without committing. Never force-pushes, and never pushes straight to a protected `main`/`master`; it pushes a branch and reports instead.
 
 ---
 
