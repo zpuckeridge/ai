@@ -14,11 +14,11 @@ Install skills with the **[skills](https://github.com/vercel-labs/skills)** CLI 
 bunx skills add zpuckeridge/ai
 ```
 
-That pulls this repository and registers its skill folders under `~/.cursor/skills/`. After install, type **`/rc`** or **`/untangle-codebase`** in Agent chat — both should appear in the slash menu.
+That pulls this repository and registers its skill folders under `~/.cursor/skills/`. After install, type **`/rc`**, **`/untangle-codebase`** or **`/ui-smells`** in Agent chat. All three should appear in the slash menu. `ui-smells` also loads on its own when you design or review UI.
 
 Use `bunx skills --help` for other commands (e.g. list, remove). You can also use `npx skills` if you are not using Bun.
 
-**Already installed?** Re-run the same command to pick up new skills (`rc`, `untangle-codebase`). Then reload Cursor (or start a new Agent chat) so they show in the picker.
+**Already installed?** Re-run the same command to pick up new skills (`rc`, `untangle-codebase`, `ui-smells`). Then reload Cursor (or start a new Agent chat) so they show in the picker.
 
 **`/review-and-check` is an alias for `/rc`.** The skill and command with that name only point at `skills/rc/SKILL.md`. Cursor and the skills CLI have no alias field, so the old name stays as that thin pointer. If a copy from before this repo still sits in Cursor → **Customize → Commands** (or `~/.cursor/commands/review-and-check.md`) and it contains its own workflow, delete that copy and use **`/rc`**.
 
@@ -43,6 +43,8 @@ If you prefer not to use the CLI:
        SKILL.md
      untangle-codebase/
        SKILL.md
+     ui-smells/
+       SKILL.md
    ```
 
 4. **Symlink example** (from this repo’s root, project-scoped):
@@ -51,11 +53,12 @@ If you prefer not to use the CLI:
    mkdir -p .cursor/skills
    ln -sf "$(pwd)/skills/rc" .cursor/skills/rc
    ln -sf "$(pwd)/skills/untangle-codebase" .cursor/skills/untangle-codebase
+   ln -sf "$(pwd)/skills/ui-smells" .cursor/skills/ui-smells
    ```
 
 ### Verify
 
-In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. You can also open a `SKILL.md` and confirm the YAML frontmatter `name` and `description` fields are present.
+In Cursor Agent chat, type `/` and look for **rc**, **untangle-codebase** and **ui-smells**. You can also open a `SKILL.md` and confirm the YAML frontmatter `name` and `description` fields are present.
 
 ---
 
@@ -65,6 +68,7 @@ In Cursor Agent chat, type `/` and look for **rc** and **untangle-codebase**. Yo
 | --- | --- | --- |
 | [**rc**](#rc) | Kick off Bugbot, security review and project checks together, fix as findings arrive (up to 8 subagents), one parallel verification pass, then always commit and push (you never need to ask) | **`/rc`** |
 | [**untangle-codebase**](#untangle-codebase) | Untangle a codebase so a later change lands in one place. Always cleans tests and comments without asking. Copied from caldoai/skills (MIT) | **`/untangle-codebase`** |
+| [**ui-smells**](#ui-smells) | Design, build or review UI without LLM UI smells (eyebrows, context leakage, fake telemetry, purple gradients, card inception, emoji, marketing copy). The repo's design system always wins | **`/ui-smells`**, or loads itself when designing or reviewing UI |
 | [**review-and-check**](#review-and-check) | Alias for rc. Points at the rc skill and holds no workflow of its own | **`/review-and-check`** |
 
 ---
@@ -116,6 +120,23 @@ Untangle a codebase in one pass so later agent changes stay local: pieces that c
 
 ---
 
+## ui-smells
+
+**File:** [`skills/ui-smells/SKILL.md`](skills/ui-smells/SKILL.md)
+
+**What it does**
+
+1. **Rule zero:** read the repo's own design system (`DESIGN.md`, tokens, brand doc) first. It overrides every smell, so deliberate brands are never flagged.
+2. **Eight smells** with fixes: monospace eyebrows, context leakage, pulsing badges and fake telemetry, purple and aurora gradients, fingernail cards and card inception, emoji decoration, performative marketing copy, and the cream, serif and terracotta "tasteful AI" trap.
+3. **Do this instead:** one accent colour, a clear type scale, spacing over borders, real empty, loading and error states, visible focus states, WCAG AA contrast.
+4. **Procedure:** read the design system, build, audit every string and decoration against the checklist, fix every red flag before calling it done. Reviews report location, smell, why and the fix, grouped by severity.
+
+**When to use it**
+
+- Designing, building or reviewing any UI, page, component or interface copy. The agent loads it automatically for UI work, or type **`/ui-smells`** with a screen, PR or file.
+
+---
+
 ## review-and-check
 
 **Files:** [`skills/review-and-check/SKILL.md`](skills/review-and-check/SKILL.md), [`commands/review-and-check.md`](commands/review-and-check.md)
@@ -146,10 +167,12 @@ skills/
   untangle-codebase/SKILL.md          # copied from caldoai/skills
   untangle-codebase/LICENSE           # MIT notice, Copyright (c) 2026 Maze
   untangle-codebase/NOTICE.md
+  ui-smells/SKILL.md                  # LLM UI smells checklist for UI work
   review-and-check/SKILL.md           # alias → skills/rc/SKILL.md
 commands/
   rc.md                               # slash command → skills/rc/SKILL.md
   untangle-codebase.md                # slash command → the vendored skill
+  ui-smells.md                        # slash command → skills/ui-smells/SKILL.md
   review-and-check.md                 # alias → skills/rc/SKILL.md
 README.md
 ```

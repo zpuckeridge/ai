@@ -1,8 +1,8 @@
 {
   "name": "zpuckeridge-ai",
   "displayName": "Zacchary AI skills",
-  "version": "2.4.0",
-  "description": "Personal Cursor skills and commands: /rc (review + check) and /untangle-codebase. /review-and-check is an alias for /rc.",
+  "version": "2.5.0",
+  "description": "Personal Cursor skills and commands: /rc (review + check), /untangle-codebase and /ui-smells. /review-and-check is an alias for /rc.",
   "author": {
     "name": "Zacchary Puckeridge",
     "email": "zacchary@puckeridge.me"
@@ -10,10 +10,11 @@
   "homepage": "https://github.com/zpuckeridge/ai",
   "repository": "https://github.com/zpuckeridge/ai",
   "license": "MIT",
-  "keywords": ["cursor", "skills", "rc", "review", "check", "untangle-codebase"],
+  "keywords": ["cursor", "skills", "rc", "review", "check", "untangle-codebase", "ui-smells"],
   "skills": [
     "./skills/rc",
     "./skills/untangle-codebase",
+    "./skills/ui-smells",
     "./skills/review-and-check"
   ],
   "commands": "./commands"
