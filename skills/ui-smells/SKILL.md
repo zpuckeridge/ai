@@ -35,33 +35,52 @@ Tiny uppercase, tracked, monospace labels above every heading: `01 // CONFIGURAT
 **Fix:** delete them. If the heading says what the section is, it needs no eyebrow. Monospace is for real code, terminal output, IDs and serial numbers.
 
 ### 2. Context leakage in copy
-The UI explains its stack, architecture, the brief or the prompt: *"Built with Hugo. Written from Neovim."*, *"Real services, no mocks."*, *"One campus. One app."* (the client brief), *"100% client-side WebAssembly processing"* because someone asked for it to run in the browser. Status copy that reports the server's state rather than the user's (*"Not processed yet"*).
-**Fix:** copy talks about the user's task, in the user's words. Implementation details stay in code and docs.
+The UI explains its stack, its architecture, the brief or the prompt:
+- *"Built with Hugo. Written from Neovim."*
+- *"All files processed locally in your browser for privacy."* (on an internal utility)
+- *"One campus. One app."* (the executive client brief, leaked)
+- *"Real services, no mocks."* (in code or test descriptions)
+- *"Your upload is in the queue."* / *"Not processed yet."* (the server's state, not the person's)
+- `[Save 3 contacts as known people]` (a database field, `relation: known`, turned into a label)
+
+**Why:** the model can't separate the instructions it was given from what the user needs to read.
+**Fix:** audit every string through the user's eyes. If the person using the tool doesn't care about the build tool or an architectural constraint, delete it.
 **Exception:** say it when it is the selling point and the user cares. *"Files never leave your device"* is right on a privacy tool, wrong on an internal utility.
 
 ### 3. Pulsing badges and fake telemetry
-Pulsing green dots, `Live`, `Verified`, `Beta`, `AI-powered` pills, uptime counters and fake metrics on things that are static or default.
-**Fix:** badges and status only for dynamic, critical or non-default states. A steady (not pulsing) status dot is fine on genuinely live data. Animate only on a real change, then stop.
+Pulsing neon green or blue radar dots beside labels with no reason to pulse. An `ACTIVE` badge on a student ID profile that's always active while logged in. A `VERIFIED` pill next to an internal system logo. `LIVE`, `SYNCED` or `SYSTEM READY` badges on static pages.
+**Why:** the training data is packed with SaaS landing pages showing simulated dashboards.
+**Fix:** badges are for exceptional state changes: `DISCONNECTED`, `ERROR`, `SYNCING (3 items left)`. If a state is normal and perpetual, show no badge. Never animate a badge unless it represents an in-flight background process. A steady (not pulsing) status dot is fine on genuinely live data.
 
 ### 4. Purple and aurora monoculture
-Violet-to-indigo gradients, glowing blurred orbs behind the hero, glassmorphism, gradient text and animated gradient borders.
-**Fix:** one deliberate accent colour on neutrals, used for primary actions and key states. Depth from elevation and contrast, not glow.
+An unprovoked `#6366f1` / `#8b5cf6` indigo or violet primary button, 135° diagonal gradients, and giant blurry gradient aurora blobs in the background.
+**Why:** it's the most over-represented colour scheme in template libraries.
+**Fix:** ground the palette with high-contrast neutrals and a single deliberate brand accent. Never use a gradient where a flat, confident solid colour works better.
 
 ### 5. Fingernail cards and card inception
-Everything in a small rounded bordered card, a rigid grid of a dozen identical cards, cards inside cards inside cards, three-column feature grids by default.
-**Fix:** let whitespace, alignment and type contrast carry structure. Use a card only when the thing is a discrete, movable or clickable object. Never nest bordered containers more than one level.
+Cards with a curved notch or a coloured pill tab sticking out of the top edge. Cards nested inside cards inside a `repeat(auto-fit, minmax(280px, 1fr))` grid.
+**Why:** models struggle with whitespace and hierarchy, so they wrap everything in `border border-slate-200 rounded-xl p-4 shadow-sm`.
+**Fix:** separate content with spacing, divider rules or typographic hierarchy. Make the primary workspace large and asymmetric, and keep secondary details compact. Use a card only for a discrete, movable or clickable object.
 
-### 6. Emoji decoration
-`🚀 Fast performance`, `✨ Smart workflows`, `💡 Pro tip` on headings, nav and buttons.
-**Fix:** no emoji in headings, buttons or navigation. Where an icon helps, use one consistent single-weight set (Lucide, Phosphor, Heroicons) and only when it adds clarity. Emoji that carry meaning are fine: flags in a country picker, reactions, user content.
+### 6. Emoji and icon over-decoration
+Emoji prefixes on every heading, nav link and bullet: `🚀 Fast Performance`, `✨ Smart Workflows`, `💡 Pro Tip`.
+**Why:** emoji are zero-dependency shorthand for icons.
+**Fix:** no emoji in UI controls, headings or navigation. Where an icon is needed, use one consistent single-weight set (Lucide, Phosphor, Heroicons) and make sure it adds clarity, not just colour. Emoji that carry meaning are fine: flags in a country picker, reactions, user content.
 
 ### 7. Performative marketing copy
-*Elevate, supercharge, unleash, streamline, empower, unlock, transform, seamless, intuitive.* "It's not just a dashboard, it's your command centre." Login screens with three slogans. Hints that repeat the button. Disabled buttons labelled with instructions (`[Select items to import]`).
+Every screen reads like an insecure startup landing page:
+- Verbs: *Elevate, Supercharge, Unleash, Streamline, Empower, Unlock, Transform.*
+- Empty formulas: *"It's not just a dashboard — it's your command center."*
+- A login screen with seven slogans: *"YOUR LANGUAGE SPACE — Thoughtful practice. Your pace. Your progress. Sign in to pick up where you left off."*
+- A hint beside a button that repeats the button: `[Add a reference]` *"Add a reference to something whose value you know, then type its value."*
+- A disabled button labelled with an instruction: `[Select items to import]`
+
+**Why:** when the model doesn't know what a screen does, it fills the gap with polished-sounding optimism.
 **Fix:** literal, plain copy.
-- Bad: *"Supercharge your team's velocity with next-generation issue tracking."* Good: *"Assign bugs, track progress, ship updates."*
-- Bad: *"Welcome back, Alex! ✨ Ready to unleash today's potential?"* Good: *"Projects"*.
+- Bad: *"Supercharge your team's velocity with next-generation issue tracking."* Good: *"Assign bugs, track progress, and ship updates."*
+- Bad: *"Welcome back, Alex! ✨ Ready to unleash today's potential?"* Good: *"Projects"* or *"Open Tasks"*.
 - Bad: `[Add a reference]` plus a sentence explaining it. Good: `[Add a known value]` and no sentence.
-- A disabled button keeps its action label; explain why it's disabled only if that's not obvious.
+- A disabled button keeps its action label (`[Import]`); explain why it's disabled only if that isn't obvious.
 
 ### 8. The second-order "tasteful AI" trap
 Overcorrecting into the indie-hacker look: oatmeal or cream paper backgrounds (`#FBF9F5`), editorial serifs (Fraunces, Playfair, Cormorant) with JetBrains Mono, terracotta, clay or sage accents, `//` on headings.
@@ -100,7 +119,7 @@ When reviewing a PR, screen or screenshot:
 | **Design system** | Uses the repo's tokens, type and components. | New colours, fonts or one-off components that bypass the system. |
 | **Motivation** | Every animation, gradient and border communicates state or hierarchy. | "It looked too plain without it." |
 | **Eyebrows** | Monospace and numbering only for real code, terminal output or IDs. | `01 // OVERVIEW - ACTIVE` above an H2. |
-| **Telemetry** | Badges and status only for dynamic, critical or non-default states. | Pulsing green dots on static things; `Verified` on internal apps. |
+| **Telemetry** | Badges only for exceptional states; animation only for in-flight processes. | Pulsing green dots on static things; `VERIFIED` on internal apps; `ACTIVE` on an always-active profile. |
 | **Leakage** | Copy is about the user's task, not the stack or the prompt. | "Processed client-side in browser" where nobody asked; "Built with React". |
 | **Copy voice** | Plain, functional nouns and verbs. | Elevate, unleash, supercharge, seamless, intuitive, empower. |
 | **Containers** | Whitespace and type contrast structure the layout. | A dozen identical rounded bordered cards; cards in cards. |
