@@ -1,7 +1,7 @@
 ---
 name: rc
 description: >-
-  Kick off Bugbot, security review, a ui-smells review (when UI changed) and project checks together, split check parts and run them concurrently, start fixes as findings arrive (up to 8 disjoint-file subagents), one parallel verification pass, pre-commit safety checks, then commit and push. Installs missing gate tools. Always fix, commit and push; the user never needs to ask. Use for /rc or pre-merge cleanup. /review-and-check is an alias for this skill.
+  Kick off Bugbot and security review (Grok 4.7 High Fast), a ui-smells review (when UI changed) and project checks together, split check parts and run them concurrently, start fixes as findings arrive (up to 6 disjoint-file Composer 2.5 Fast subagents), one parallel verification pass, pre-commit safety checks, then commit and push. Installs missing gate tools. Always fix, commit and push; the user never needs to ask. Use for /rc or pre-merge cleanup. /review-and-check is an alias for this skill.
 disable-model-invocation: true
 ---
 
@@ -26,6 +26,14 @@ Run on the **active workspace repo root**. Do not delay launching Bugbot or secu
 The gate covers the **whole tree**, including issues that already existed at the merge-base. Anything less is failure. Do not accept "mostly green". Passing the gate and then stopping before commit and push is also failure, unless `$ARGUMENTS` says `no commit`.
 
 Go fast without weakening the gate: run independent work in parallel, start fixing as soon as a finding arrives, do not repeat a check that already passed unless a later fix could have broken it, and do not wait on remote CI.
+
+## Models (always)
+
+- **Bugbot and security review** (§1 and the §3 verification pass): **Grok 4.7 High Fast**.
+- **Fix subagents** (§2, and any fixes after §3): **Composer 2.5 Fast**, up to 6 at once, each on its own files.
+- **UI Smells review:** unchanged (no model set here).
+
+Pass the model in each subagent's `model` field, using the exact id that the subagent tool's model list shows for that name. If that model isn't offered in this session, say so in the §5 recap and use the closest available model. Never silently swap models.
 
 ## Arguments
 
@@ -61,8 +69,8 @@ In the **same turn**, start all of the following together (or only the stream na
 
 | # | Work | How |
 | --- | --- | --- |
-| A | Bugbot | Subagent `bugbot`, `description: Bugbot` |
-| B | Security review | Subagent `security-review`, `description: Security Review` |
+| A | Bugbot | Subagent `bugbot`, `description: Bugbot`, model Grok 4.7 High Fast |
+| B | Security review | Subagent `security-review`, `description: Security Review`, model Grok 4.7 High Fast |
 | C | Project check parts | Run **in the parent** as parallel Shell commands. Do **not** wrap them in a subagent, and do **not** also run `bun run check` if you are already running its parts. |
 | D | UI Smells review | Only when the diff touches `.tsx`, `.jsx`, `.vue`, `.svelte`, CSS (`.css`, `.scss`, Tailwind config) or user-facing copy. Subagent `generalPurpose`, `description: UI Smells` |
 
@@ -110,7 +118,7 @@ If `bun` is missing, say so and the workflow stops at the gate (do not invent a 
 
 ## 2. Fix as findings arrive
 
-Do **not** wait for all reviews and checks to finish before fixing. Do not fix in the parent, except a single trivial one-line fix in one file.
+Do **not** wait for all reviews and checks to finish before fixing. Every fix goes to the fix subagents: never fix in the parent, not even a one-line change.
 
 Keep a running, deduplicated issue list (table below). Append rows as each stream returns. The table is a progress report, not a stopping point.
 
@@ -126,7 +134,7 @@ As soon as a stream reports issues:
 
 - Dispatch fix subagents immediately for issues whose files are not already in flight. **Introduced issues go first; then fix pre-existing ones**, since the gate needs a clean tree.
 - Batch by file or subsystem. **Two fixers running together must never touch the same file.** Queue a finding if its file is already being edited; start it when that file is free.
-- Launch with `subagent_type: "generalPurpose"`, **at most 8 in parallel**. If there are more disjoint batches, wait for a slot, then launch the next.
+- Launch with `subagent_type: "generalPurpose"`, model **Composer 2.5 Fast**, **up to 6 in parallel**, all ready batches in a single message so they run together. If there are more disjoint batches, wait for a slot, then launch the next.
 - Prompt shape:
 
   ```
@@ -160,7 +168,7 @@ When the current fix wave is done **and** every stream has reported in, run **on
 
 - Final project checks are **full** scope (the same work as `bun run check`), not changed-file-only. Incremental typecheck caches are fine. Do not run `bun run check` as a serial extra if the parts already cover it.
 - If everything is green, go straight to §4.
-- If anything fails, fix it under the §2 rules, then **re-run only the checks that failed**, plus any other check whose scope includes a file just edited. Do not re-run an already-green Bugbot, security or UI Smells review unless a just-applied fix could reasonably have introduced a new issue there (for example a behaviour or auth change). Do not repeat a long serial loop of every check.
+- If anything fails, fix it under the §2 rules (up to 6 Composer 2.5 Fast fix subagents), then **re-run only the checks that failed**, plus any other check whose scope includes a file just edited. Do not re-run an already-green Bugbot, security or UI Smells review unless a just-applied fix could reasonably have introduced a new issue there (for example a behaviour or auth change). Do not repeat a long serial loop of every check.
 - If the **same** errors remain after **two** fix-and-verify passes, stop: report them verbatim and state that `/rc` did **not** pass. Do **not** commit or push in that case.
 
 ## 4. Commit and push
@@ -187,4 +195,5 @@ One short recap:
 - **Pre-commit safety:** secrets scan (tool used, result), blocked files, dependency audit (run or skipped, vulnerabilities fixed).
 - **Regression tests:** tests added, one line each, or "no test setup in this repo".
 - **`.rc-ignore`:** entries added.
+- **Fix subagents:** how many ran, and any model substitution (see Models).
 - **Commits:** list of commit subjects and the pushed branch (or "not pushed: `no push`").
