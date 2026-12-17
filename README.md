@@ -66,7 +66,7 @@ In Cursor Agent chat, type `/` and look for **rc**, **untangle-codebase** and **
 
 | Skill | One-line purpose | Typical triggers |
 | --- | --- | --- |
-| [**rc**](#rc) | Kick off Bugbot and security (Grok 4.7 High Fast), UI Smells (when UI changed) and project checks together, install missing gate tools, fix as findings arrive (up to 6 Composer 2.5 Fast subagents, introduced issues first), one parallel verification pass, pre-commit safety, then always commit and push (you never need to ask) | **`/rc`** |
+| [**rc**](#rc) | Kick off Bugbot and security (Grok 4.7 High Fast), UI Smells (when UI changed) and project checks together, install missing gate tools, fix as findings arrive (mechanical fixes in the parent, up to 8 Composer 2.5 Fast subagents for the rest, without waiting on the baseline label), reuse a cached baseline, verify once (skip when the tree is unchanged, otherwise scope to the fix diff), pre-commit safety, then always commit and push (you never need to ask) | **`/rc`** |
 | [**untangle-codebase**](#untangle-codebase) | Untangle a codebase so a later change lands in one place. Always cleans tests and comments without asking. Copied from caldoai/skills (MIT) | **`/untangle-codebase`** |
 | [**ui-smells**](#ui-smells) | Design, build or review UI without LLM UI smells (eyebrows, context leakage, fake telemetry, purple gradients, card inception, emoji, marketing copy). The repo's design system always wins | **`/ui-smells`**, or loads itself when designing or reviewing UI |
 | [**review-and-check**](#review-and-check) | Alias for rc. Points at the rc skill and holds no workflow of its own | **`/review-and-check`** |
@@ -79,14 +79,14 @@ In Cursor Agent chat, type `/` and look for **rc**, **untangle-codebase** and **
 
 **What it does**
 
-1. **Prepare:** installs missing gate tools (Ultracite in any JS/TS repo, React Doctor in React repos) and wires them into `check` in their own `build(rc): …` commit. Reads `.rc-ignore` for known false positives. Records the merge-base baseline on a worktree, in parallel and never blocking.
+1. **Prepare:** installs missing gate tools (Ultracite in any JS/TS repo, React Doctor in React repos) and wires them into `check` in their own `build(rc): …` commit. Reads `.rc-ignore` for known false positives. Classifies issues against a merge-base baseline, cached by merge-base commit, lockfile and tool versions (inside the git directory, never committed) and reused when the key matches. The baseline runs in parallel and never blocks reviews.
 2. **Kick off together:** Bugbot and security review (both on Grok 4.7 High Fast), a **UI Smells** review (when `.tsx`, `.jsx`, `.vue`, `.svelte`, CSS or user-facing copy changed, using the [ui-smells](#ui-smells) skill), and the project check parts (lint, typecheck, tests, build). Checks run in the parent, split and concurrent. The first pass scopes lint/tests to changed files where the tools allow, and uses incremental typecheck caches.
-3. **Fix as findings arrive:** introduced issues first, then pre-existing ones. Batched by file, **up to 6 Composer 2.5 Fast subagents at a time**, never two fixers on the same file, and never fixed inline by the parent. Fixers may refactor beyond the diff if behaviour doesn't change; behaviour, API or data-shape changes are reported, not applied. Each confirmed Bugbot bug gets a small regression test. Proven false positives are appended to `.rc-ignore`.
-4. **One verification pass:** all checks and reviews in parallel once. Retries re-run only failed (or affected) checks. Stops if the same errors survive two passes.
+3. **Fix as findings arrive:** dispatched as each finding arrives, introduced or pre-existing. Origin is filled in for the recap once the baseline is known. The parent applies mechanical fixes itself (one Ultracite or Biome autofix, formatting, unused imports). Judgement fixes are batched by file, **up to 8 Composer 2.5 Fast subagents at a time**, never two writers on the same file. Fixers may refactor beyond the diff if behaviour doesn't change; behaviour, API or data-shape changes are reported, not applied. Each confirmed Bugbot bug gets a small regression test. Proven false positives are appended to `.rc-ignore`.
+4. **One verification pass:** when the tree is unchanged since the first review, those review results are reused. When it has changed, reviewers see the files changed since that review and their diff, with enough context to judge them. Full-scope checks still cover the whole tree. Retries re-run only failed (or affected) checks. Stops if the same errors survive two passes.
 5. **Pre-commit safety:** gitleaks (or a pattern scan) on the staged diff, blocks `.env*` (except `.env.example`), root `OAK-*.md` reports and binaries over 5 MB, and runs a dependency audit when the lockfile changed. Any failure is a gate failure.
 6. **Commit and push immediately:** grouped conventional commits, then push the current branch. Do not wait on remote CI. This is the default; you never need to ask for a fix + commit + push.
 
-The recap splits issues into introduced and pre-existing, and lists the safety results and regression tests added.
+The recap splits issues into introduced and pre-existing, records elapsed time for each step, and lists the safety results and regression tests added.
 
 **When to use it**
 
